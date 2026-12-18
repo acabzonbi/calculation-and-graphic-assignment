@@ -81,6 +81,19 @@ class TextDocument:
         self.filepath = path
         return path
 
+    def preview(self, n: int = 150) -> str:
+        return self._content if len(self._content) <= n else self._content[:n] + "..."
+
+    def get_info(self) -> str:
+        return (f"Документ: '{self.title}'\n"
+                f"Створено: {self.created_at.strftime('%Y-%m-%d %H:%M')}\n"
+                f"Змінено:  {self.modified_at.strftime('%Y-%m-%d %H:%M')}\n"
+                f"Довжина:  {self.length} симв.\n"
+                f"Файл:     {self.filepath or 'не збережено'}")
+
+    def __str__(self):
+        return f"TextDocument('{self.title}', {self.length} chars)"
+
 
 class DocumentManager:
     def __init__(self):
@@ -117,3 +130,5 @@ class DocumentManager:
         self._docs.pop(self._idx)
         self._idx = min(self._idx, len(self._docs) - 1)
         return True
+
+

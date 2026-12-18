@@ -90,3 +90,26 @@ class CaesarCipher:
 
     def decrypt(self):
         self.doc.content = "".join(self._shift(c, -self.shift) for c in self.doc.content)
+
+
+class TextReportGenerator:
+    def __init__(self, doc: TextDocument):
+        self.doc = doc
+        self.an = TextAnalyzer(doc)
+
+    def generate(self) -> str:
+        return "\n".join([
+            "=====================================",
+            "    ЗВІТ ПО ТЕКСТОВОМУ ДОКУМЕНТУ     ",
+            "=====================================",
+            "", self.doc.get_info(), "", self.an.full_stats(),
+            "", "---- Перегляд ----", self.doc.preview(100),
+            f"\nЗвіт: {self.doc.modified_at.strftime('%Y-%m-%d %H:%M')}"
+        ])
+
+    def save(self, path="report.txt") -> str:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.generate())
+        return path
+
+

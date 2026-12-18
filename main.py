@@ -1,6 +1,6 @@
 import sys
 from text_document import DocumentManager
-from text_processors import TextAnalyzer, TextFormatter, CaesarCipher
+from text_processors import TextAnalyzer, TextFormatter, CaesarCipher, TextReportGenerator
 
 
 def header(m):
@@ -14,8 +14,9 @@ def header(m):
 def menu():
     print("""
 1.Новий док  2.Ввести текст  3.Показати  4.Статистика
-5.Формат  6.Пошук/заміна  7.Шифр  8.Undo
-9.Файли  11.Документи  12.Паліндром  0.Вийти
+5.Формат     6.Пошук/заміна  7.Шифр      8.Undo
+9.Файли     10.Звіт         11.Документи 12.Паліндром
+                      0.Вийти
 """)
 
 
@@ -121,6 +122,12 @@ def main():
         elif ch == "8":
             if need(m): print("✓" if m.current.undo() else "Немає змін")
         elif ch == "9": do_files(m)
+        elif ch == "10":
+            if need(m):
+                g = TextReportGenerator(m.current)
+                print("\n" + g.generate())
+                if input("Зберегти звіт? (y/n) or (т/н): ").lower() in ("y", "т", "yes", "так"):
+                    print(f"✓ {g.save(input('Файл: ').strip() or 'report.txt')}")
         elif ch == "11": do_docs(m)
         elif ch == "12":
             if need(m):
