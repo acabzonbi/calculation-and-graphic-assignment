@@ -33,6 +33,37 @@ class TextDocument:
     def is_empty(self) -> bool:
         return not self._content.strip()
 
+    def undo(self) -> bool:
+        if not self._history:
+            return False
+        self._content = self._history.pop()
+        self.modified_at = datetime.now()
+        return True
+    
+#    def undo(self) -> bool:
+#        if len(self._history) <= 1:
+#            return False
+#        self._history.pop()
+#        self._content = self._history[-1]
+#        self.modified_at = datetime.now()
+#        return True
+
+    def replace_all(self, old: str, new: str) -> int:
+        count = self._content.count(old) if old else 0
+        if count:
+            self.content = self._content.replace(old, new)
+        return count
+
+    def find_all(self, sub: str) -> List[int]:
+        pos, start = [], 0
+        while True:
+            i = self._content.find(sub, start)
+            if i == -1:
+                break
+            pos.append(i)
+            start = i + 1
+        return pos
+
 
 class DocumentManager:
     def __init__(self):
