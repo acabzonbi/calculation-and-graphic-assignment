@@ -64,6 +64,23 @@ class TextDocument:
             start = i + 1
         return pos
 
+    def load_from_file(self, path: str) -> None:
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"Файл '{path}' не знайдено")
+        with open(path, "r", encoding="utf-8") as f:
+            self.content = f.read()
+        self.filepath = path
+        self.title = os.path.basename(path)
+
+    def save_to_file(self, path: Optional[str] = None) -> str:
+        path = path or self.filepath
+        if not path:
+            raise ValueError("Не вказано шлях")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self._content)
+        self.filepath = path
+        return path
+
 
 class DocumentManager:
     def __init__(self):

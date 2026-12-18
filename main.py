@@ -13,7 +13,7 @@ def header(m):
 def menu():
     print("""
 1.Новий док  2.Ввести текст  3.Показати  6.Пошук/заміна
-8.Undo  11.Документи  0.Вийти
+8.Undo  9.Файли  11.Документи  0.Вийти
 """)
 
 
@@ -54,6 +54,20 @@ def do_search(m):
         print(f"Замін: {m.current.replace_all(input('Що: '), input('На: '))}")
 
 
+def do_files(m):
+    if not need(m): return
+    c = input("1.Завантажити 2.Зберегти - ").strip()
+    try:
+        if c == "1":
+            p = input("Назва: ").strip()
+            m.current.load_from_file(p); print(f"✓ {p}")
+        elif c == "2":
+            p = input("Назва (Enter=поточна): ").strip() or None
+            print(f"✓ {m.current.save_to_file(p)}")
+    except Exception as e:
+        print(f"Помилка: {e}")
+
+
 def do_docs(m):
     print(m.list_docs())
     c = input("1.Перемкнути 2.Видалити - ").strip()
@@ -79,6 +93,7 @@ def main():
         elif ch == "6": do_search(m)
         elif ch == "8":
             if need(m): print("✓" if m.current.undo() else "Немає змін")
+        elif ch == "9": do_files(m)
         elif ch == "11": do_docs(m)
         else: print("?")
         input("\nEnter...")
