@@ -51,3 +51,42 @@ class TextAnalyzer:  # статистика
             for w, c in top:
                 lines.append(f"  {w:12} {c:3} {'█' * min(c, 12)}")
         return "\n".join(lines)
+
+
+class TextFormatter: # форматування
+    def __init__(self, doc: TextDocument):
+        self.doc = doc
+
+    def upper(self): self.doc.content = self.doc.content.upper()
+    def lower(self): self.doc.content = self.doc.content.lower()
+    def title(self): self.doc.content = self.doc.content.title()
+    def reverse(self): self.doc.content = self.doc.content[::-1]
+    def reverse_words(self): self.doc.content = " ".join(reversed(self.doc.content.split()))
+    def strip_spaces(self):
+        t = re.sub(r'[ \t]+', ' ', self.doc.content)
+        self.doc.content = re.sub(r'\n{3,}', '\n\n', t).strip()
+    def no_punct(self):
+        t = str.maketrans("", "", string.punctuation + "«»„“”")
+        self.doc.content = self.doc.content.translate(t)
+    def swap(self): self.doc.content = self.doc.content.swapcase()
+
+
+class CaesarCipher:
+    LAT, UKR = "abcdefghijklmnopqrstuvwxyz", "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
+
+    def __init__(self, doc: TextDocument, shift: int = 3):
+        self.doc, self.shift = doc, shift
+
+    def _shift(self, ch: str, s: int) -> str:
+        low = ch.lower()
+        for alph in (self.LAT, self.UKR):
+            if low in alph:
+                new = alph[(alph.index(low) + s) % len(alph)]
+                return new.upper() if ch.isupper() else new
+        return ch
+
+    def encrypt(self):
+        self.doc.content = "".join(self._shift(c, self.shift) for c in self.doc.content)
+
+    def decrypt(self):
+        self.doc.content = "".join(self._shift(c, -self.shift) for c in self.doc.content)

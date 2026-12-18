@@ -1,6 +1,6 @@
 import sys
 from text_document import DocumentManager
-from text_processors import TextAnalyzer
+from text_processors import TextAnalyzer, TextFormatter, CaesarCipher
 
 
 def header(m):
@@ -14,8 +14,8 @@ def header(m):
 def menu():
     print("""
 1.Новий док  2.Ввести текст  3.Показати  4.Статистика
-6.Пошук/заміна  8.Undo  9.Файли  11.Документи
-12.Паліндром  0.Вийти
+5.Формат  6.Пошук/заміна  7.Шифр  8.Undo
+9.Файли  11.Документи  12.Паліндром  0.Вийти
 """)
 
 
@@ -46,6 +46,17 @@ def input_text(m):
     print(f"✓ {m.current.length} симв.")
 
 
+def do_format(m):
+    if not need(m): return
+    print("1.UPPER 2.lower 3.Title 4.Reverse 5.RevWords 6.Strip 7.NoPunct 8.Swap")
+    c = input("→ ").strip()
+    f = TextFormatter(m.current)
+    acts = {"1": f.upper, "2": f.lower, "3": f.title, "4": f.reverse,
+            "5": f.reverse_words, "6": f.strip_spaces, "7": f.no_punct, "8": f.swap}
+    if c in acts: acts[c](); print("✓")
+    else: print("?")
+
+
 def do_search(m):
     if not need(m): return
     c = input("1.Знайти 2.Замінити - ").strip()
@@ -54,6 +65,16 @@ def do_search(m):
         print(f"{len(p)}: {p}" if p else "Немає")
     elif c == "2":
         print(f"Замін: {m.current.replace_all(input('Що: '), input('На: '))}")
+
+
+def do_cipher(m):
+    if not need(m): return
+    try: sh = int(input("Зсув (3): ") or 3)
+    except: sh = 3
+    cip = CaesarCipher(m.current, sh)
+    c = input("1.Шифр 2.Дешифр - ").strip()
+    if c == "1": cip.encrypt(); print("✓")
+    elif c == "2": cip.decrypt(); print("✓")
 
 
 def do_files(m):
@@ -94,7 +115,9 @@ def main():
             if need(m): print(f"\n-- {m.current.title} --\n{m.current.content or '(порожньо)'}")
         elif ch == "4":
             if need(m): print("\n" + TextAnalyzer(m.current).full_stats())
+        elif ch == "5": do_format(m)
         elif ch == "6": do_search(m)
+        elif ch == "7": do_cipher(m)
         elif ch == "8":
             if need(m): print("✓" if m.current.undo() else "Немає змін")
         elif ch == "9": do_files(m)
