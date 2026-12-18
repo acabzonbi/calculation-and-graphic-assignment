@@ -79,3 +79,24 @@ class DocumentManager:
         self._docs.append(doc)
         self._idx = len(self._docs) - 1
         return doc
+
+    def switch_to(self, i: int) -> bool:
+        if 0 <= i < len(self._docs):
+            self._idx = i
+            return True
+        return False
+
+    def list_docs(self) -> str:
+        if not self._docs:
+            return "Немає документів."
+        return "\n".join(
+            f"{'→' if i == self._idx else ' '} [{i}] {d.title} ({d.length} симв.)"
+            for i, d in enumerate(self._docs)
+        )
+
+    def remove_current(self) -> bool:
+        if not self._docs:
+            return False
+        self._docs.pop(self._idx)
+        self._idx = min(self._idx, len(self._docs) - 1)
+        return True

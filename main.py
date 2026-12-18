@@ -13,7 +13,7 @@ def header(m):
 def menu():
     print("""
 1.Новий док  2.Ввести текст  3.Показати  6.Пошук/заміна
-8.Undo  0.Вийти
+8.Undo  11.Документи  0.Вийти
 """)
 
 
@@ -54,6 +54,16 @@ def do_search(m):
         print(f"Замін: {m.current.replace_all(input('Що: '), input('На: '))}")
 
 
+def do_docs(m):
+    print(m.list_docs())
+    c = input("1.Перемкнути 2.Видалити - ").strip()
+    if c == "1":
+        try: print("✓" if m.switch_to(int(input("№: "))) else "Невірно")
+        except: print("Число!")
+    elif c == "2":
+        print("✓" if m.remove_current() else "Порожньо")
+
+
 def main():
     m = DocumentManager()
     m.create_new("Мій перший документ")
@@ -69,6 +79,7 @@ def main():
         elif ch == "6": do_search(m)
         elif ch == "8":
             if need(m): print("✓" if m.current.undo() else "Немає змін")
+        elif ch == "11": do_docs(m)
         else: print("?")
         input("\nEnter...")
 
