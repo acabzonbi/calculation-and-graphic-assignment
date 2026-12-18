@@ -1,5 +1,6 @@
 import sys
 from text_document import DocumentManager
+from text_processors import TextAnalyzer
 
 
 def header(m):
@@ -12,8 +13,9 @@ def header(m):
 
 def menu():
     print("""
-1.Новий док  2.Ввести текст  3.Показати  6.Пошук/заміна
-8.Undo  9.Файли  11.Документи  0.Вийти
+1.Новий док  2.Ввести текст  3.Показати  4.Статистика
+6.Пошук/заміна  8.Undo  9.Файли  11.Документи
+12.Паліндром  0.Вийти
 """)
 
 
@@ -90,11 +92,16 @@ def main():
         elif ch == "2": input_text(m)
         elif ch == "3":
             if need(m): print(f"\n-- {m.current.title} --\n{m.current.content or '(порожньо)'}")
+        elif ch == "4":
+            if need(m): print("\n" + TextAnalyzer(m.current).full_stats())
         elif ch == "6": do_search(m)
         elif ch == "8":
             if need(m): print("✓" if m.current.undo() else "Немає змін")
         elif ch == "9": do_files(m)
         elif ch == "11": do_docs(m)
+        elif ch == "12":
+            if need(m):
+                print("✓ Паліндром!" if TextAnalyzer(m.current).is_palindrome() else "✗ Ні")
         else: print("?")
         input("\nEnter...")
 
